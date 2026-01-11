@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VIVEKANANDA ACADEMY</title>
+<link rel="icon" href="logo.jpeg">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    background: radial-gradient(circle, #0f2027, #000);
+    color: #ffffff;
+}
+
+/* ===== SHAKE EFFECT ===== */
+@keyframes shake {
+    0% { transform: translate(0); }
+    20% { transform: translate(-8px, 4px); }
+    40% { transform: translate(8px, -4px); }
+    60% { transform: translate(-6px, 2px); }
+    80% { transform: translate(6px, -2px); }
+    100% { transform: translate(0); }
+}
+.shake {
+    animation: shake 0.5s ease-in-out;
+}
+
+.container {
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+    perspective: 800px;
+}
+
+/* ===== RELEASE BUTTON ===== */
+#releaseBtn {
+    font-size: clamp(18px, 4vw, 26px);
+    padding: 18px 46px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #ffffff;
+    background: linear-gradient(135deg, #00e5ff, #00ff95);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+#releaseBtn:hover {
+    transform: scale(1.08);
+}
+
+/* ===== COUNTDOWN ===== */
+#countdown {
+    display: none;
+    font-size: clamp(90px, 22vw, 160px);
+    font-weight: 900;
+    margin-top: 20px;
+    text-shadow: 0 12px 35px rgba(0,0,0,0.6);
+}
+@keyframes zoomIn {
+    0% { transform: scale(0.6); opacity: 0.4; }
+    100% { transform: scale(1.25); opacity: 1; }
+}
+
+/* ===== BOOK LOADER ===== */
+#loader {
+    display: none;
+    margin-top: 20px;
+}
+
+.book-loader {
+    position: relative;
+    width: 140px;
+    height: 100px;
+    margin: auto;
+    perspective: 600px;
+}
+.book {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #5b3c1d;
+    border-radius: 6px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+}
+.page {
+    position: absolute;
+    width: 50%;
+    height: 90%;
+    top: 5%;
+    right: 5%;
+    background: #ffffff;
+    transform-origin: left;
+    animation: flip 1.6s infinite ease-in-out;
+    border-radius: 2px;
+}
+.page:nth-child(2) { animation-delay: 0s; }
+.page:nth-child(3) { animation-delay: 0.4s; }
+.page:nth-child(4) { animation-delay: 0.8s; }
+
+@keyframes flip {
+    0% { transform: rotateY(0deg); opacity: 1; }
+    50% { transform: rotateY(-180deg); opacity: 0.3; }
+    100% { transform: rotateY(-360deg); opacity: 1; }
+}
+
+.loading-text {
+    margin-top: 14px;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+/* ===== FINAL LINK ===== */
+#finalLink {
+    display: none;
+    margin-top: 40px;
+}
+#finalLink a {
+    font-size: clamp(16px, 4vw, 22px);
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 14px;
+    padding: 18px 38px;
+    font-weight: bold;
+    background: linear-gradient(135deg, #6a5cff, #00e5ff);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.7);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="scene">
+    <button id="releaseBtn">RELEASE</button>
+
+    <div id="countdown">10</div>
+
+    <!-- BOOK LOADER -->
+    <div id="loader">
+        <div class="book-loader">
+            <div class="book"></div>
+            <div class="page"></div>
+            <div class="page"></div>
+            <div class="page"></div>
+        </div>
+        <div class="loading-text">Loading...</div>
+    </div>
+
+    <div id="finalLink">
+        <a href="https://vivekanandaacademy-podaturpet.vercel.app/" target="_blank">
+            OPEN RELEASED LINK
+        </a>
+    </div>
+</div>
+
+<audio id="music" loop>
+    <source src="Velaikkaran_-_Ezhu_VelaikkaraMass_BGM_HQ_BGM_BOX_Velaikkaran_48KBPS.mp4" type="audio/mpeg">
+</audio>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+let timeLeft = 10;
+
+const releaseBtn = document.getElementById("releaseBtn");
+const countdownEl = document.getElementById("countdown");
+const loader = document.getElementById("loader");
+const finalLink = document.getElementById("finalLink");
+const scene = document.getElementById("scene");
+const music = document.getElementById("music");
+
+function popperEffect() {
+    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+}
+
+releaseBtn.addEventListener("click", () => {
+    releaseBtn.style.display = "none";
+    countdownEl.style.display = "block";
+    countdownEl.textContent = timeLeft;
+    music.play();
+
+    const timer = setInterval(() => {
+        timeLeft--;
+        countdownEl.textContent = timeLeft;
+        countdownEl.style.animation = "none";
+        countdownEl.offsetHeight;
+        countdownEl.style.animation = "zoomIn 0.9s ease-out forwards";
+
+        if (timeLeft === 0) {
+            clearInterval(timer);
+            countdownEl.style.display = "none";
+
+            // SHAKE
+            scene.classList.add("shake");
+            setTimeout(() => scene.classList.remove("shake"), 500);
+
+            // SHOW LOADER
+            setTimeout(() => {
+                loader.style.display = "block";
+            }, 500);
+
+            // FINISH LOADING
+            setTimeout(() => {
+                loader.style.display = "none";
+                popperEffect();
+                finalLink.style.display = "block";
+            }, 4800);
+        }
+    }, 1000);
+});
+</script>
+
+</body>
+</html>
